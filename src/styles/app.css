@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/* Only Glide's own values exist; the default palette is switched off. */
+@theme {
+  --color-*: initial;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-white: #fff;
+  --color-close: #c42b1c;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.28), 0 2px 8px rgb(0 0 0 / 0.16);
+}
+
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --raised: #eef0f4;
+  --line: #e4e6eb;
+  --text: #17191c;
+  --muted: #5f6570;
+  --accent: #2563eb;
+  --accent-soft: #e6edfd;
+  --on-accent: #ffffff;
+  --success: #15805a;
+  --error: #c93a3a;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #101113;
+  --surface: #181a1d;
+  --raised: #202226;
+  --line: #303238;
+  --text: #f5f5f7;
+  --muted: #999da6;
+  --accent: #528bff;
+  --accent-soft: #1a2540;
+  --on-accent: #0b1020;
+  --success: #36c98f;
+  --error: #f06464;
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: default;
+    user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 5px;
+    background: var(--muted) content-box;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.36);
+  }
+}
+
+@utility selectable {
+  cursor: text;
+  user-select: text;
+}
+
+/* A file travels along this line from one device to the other. */
+.route {
+  position: relative;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line);
+}
+
+.route > span {
+  position: absolute;
+  inset: 0;
+  color: var(--accent);
+}
+
+.route > span::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(var(--done));
+  transform-origin: left;
+  transition: transform 250ms linear;
+  content: "";
+}
+
+.route > span::after {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 100%;
+  height: 8px;
+  background: radial-gradient(circle at 4px 4px, currentColor 3.5px, transparent 4px) no-repeat;
+  transform: translateX(calc(var(--done) * 100%));
+  transition: transform 250ms linear;
+  content: "";
+}
+
+.route[data-still] > span {
+  color: var(--muted);
+}
+
+.arrive {
+  animation: arrive 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route > span::before,
+  .route > span::after {
+    transition: none;
+  }
+
+  .arrive {
+    animation: none;
+  }
+}

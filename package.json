@@ -1,0 +1,50 @@
+{
+  "name": "glide",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "lucide": "^1.98.0",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@noble/hashes": "^2.5.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "description": "Your files. Your network.",
+  "scripts": {
+    "dev": "tauri dev",
+    "dev:frontend": "npm run build:mobile && vite",
+    "build:mobile": "vite build --config mobile/vite.config.ts",
+    "build:desktop": "node scripts/licenses.mjs && vite build",
+    "build:frontend": "npm run build:mobile && npm run build:desktop",
+    "build": "tauri build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "bench": "node tests/bench/run.mjs"
+  }
+}

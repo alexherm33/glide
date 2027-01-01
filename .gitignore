@@ -1,0 +1,11 @@
+node_modules/
+target/
+dist/
+mobile/dist/
+src-tauri/gen/
+test-results/
+*.log
+.DS_Store
+.env*
+public/licenses.txt
+release/

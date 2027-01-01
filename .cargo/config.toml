@@ -1,0 +1,4 @@
+[env]
+# Each network test starts its own server. With 12 or more at once, all local
+# connections stalled on a PC with Avast. Keep this low.
+RUST_TEST_THREADS = "4"

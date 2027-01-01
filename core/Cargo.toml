@@ -1,0 +1,52 @@
+[package]
+name = "glide-core"
+description = "Transfer engine and local web server for Glide. Has no dependency on the desktop shell."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum = { version = "0.8.9", features = ["ws"] }
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "fs", "io-util", "net", "sync", "time"] }
+tokio-util = { version = "0.7.20", features = ["io", "rt"] }
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+parking_lot = "0.13"
+sha2 = "0.11"
+getrandom = "0.4"
+subtle = "2.6"
+base64 = "0.23"
+qrcode = { version = "0.15", default-features = false }
+fs4 = "1.1"
+mime_guess = "2"
+rust-embed = "8.14"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
+zip = { version = "9", default-features = false }
+netdev = { version = "0.48", default-features = false, features = ["gateway"] }
+if-watch = { version = "3.2.2", default-features = false, features = ["tokio"] }
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1.23", features = ["tokio", "server", "http1", "service"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+bytes = "1"
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+
+[dev-dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
+tokio-tungstenite = "0.30"
+tempfile = "3"
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Imaging",
+  "Win32_Networking_NetworkListManager",
+  "Win32_NetworkManagement_WindowsFirewall",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
+] }

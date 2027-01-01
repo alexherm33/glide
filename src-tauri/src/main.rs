@@ -1,0 +1,6 @@
+// No console window next to the application.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+    glide_desktop_lib::run();
+}
