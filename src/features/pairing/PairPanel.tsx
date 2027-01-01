@@ -26,6 +26,7 @@ export function PairPanel({ compact }: { compact: boolean }) {
         </h2>
         <p className="text-muted">{offline ? t("offlineBody") : t(errorKey(server.error))}</p>
         <Button onClick={() => open("diagnostics")}>{t("diagnostics")}</Button>
+        {!offline && <ConnectUnencrypted />}
       </section>
     );
   }
@@ -66,7 +67,9 @@ export function PairPanel({ compact }: { compact: boolean }) {
           <p className="text-xs text-muted">{t("noCamera")}</p>
           <div className="mt-1 flex items-center gap-1">
             <div className="min-w-0 flex-1 text-sm">
-              <div className="selectable truncate">{server.address?.replace(/^http:\/\//, "")}</div>
+              <div className="selectable break-all">
+                {server.address?.replace(/^http:\/\//, "")}
+              </div>
               <div className="selectable font-semibold tracking-wider tabular-nums">
                 {pairing.code.slice(0, 4)}-{pairing.code.slice(4)}
               </div>
@@ -84,8 +87,27 @@ export function PairPanel({ compact }: { compact: boolean }) {
           <Expiry expiresAt={pairing.expiresAt} />
         </div>
       )}
+      {server.nameFound === false && (
+        <div role="status" className="mt-3 w-full max-w-72 border-t border-line pt-3 text-left">
+          <p className="mb-2 text-xs text-error">{t("nameMissing")}</p>
+          <ConnectUnencrypted />
+        </div>
+      )}
       <AdapterPicker />
     </section>
+  );
+}
+
+/** Encryption is never dropped silently, so the user decides. */
+function ConnectUnencrypted() {
+  const { t } = useText();
+  const tls = useApp((s) => s.data?.settings.tls);
+  const saveSettings = useApp((s) => s.saveSettings);
+  if (!tls?.enabled) return null;
+  return (
+    <Button onClick={() => void saveSettings({ tls: { ...tls, enabled: false } })}>
+      {t("connectUnencrypted")}
+    </Button>
   );
 }
 

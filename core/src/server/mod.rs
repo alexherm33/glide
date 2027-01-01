@@ -9,6 +9,7 @@ mod ws;
 
 use crate::{
     Engine, Error, Result,
+    certificate::Slot,
     security::guard::{GuardState, Site, guard},
     settings::Tls,
 };
@@ -37,6 +38,7 @@ use tokio_rustls::{
     rustls::{
         self,
         pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
+        server::WantsServerCert,
     },
 };
 use tokio_util::sync::CancellationToken;
@@ -60,9 +62,38 @@ impl Bound {
     }
 }
 
+/// The name in the address, and the proof that this computer may use it.
+pub struct Identity {
+    name: String,
+    acceptor: TlsAcceptor,
+}
+
+impl Identity {
+    /// A certificate that the user looks after.
+    pub fn own(tls: &Tls) -> Result<Self> {
+        Ok(Self {
+            name: tls.hostname.clone(),
+            acceptor: load_tls(tls)?,
+        })
+    }
+
+    /// A certificate that Glide may replace while the service runs.
+    pub fn automatic(name: String, slot: Arc<Slot>) -> Result<Self> {
+        let config = server_config()?.with_cert_resolver(slot);
+        Ok(Self {
+            name,
+            acceptor: TlsAcceptor::from(Arc::new(config)),
+        })
+    }
+}
+
 /// Listens on one address only, never on all interfaces.
-pub async fn bind(ip: IpAddr, custom: Option<u16>, previous: u16, tls: &Tls) -> Result<Bound> {
-    let acceptor = tls.enabled.then(|| load_tls(tls)).transpose()?;
+pub async fn bind(
+    ip: IpAddr,
+    custom: Option<u16>,
+    previous: u16,
+    identity: Option<Identity>,
+) -> Result<Bound> {
     let candidates: Vec<u16> = match custom {
         Some(port) => vec![port],
         None => Some(previous)
@@ -87,17 +118,17 @@ pub async fn bind(ip: IpAddr, custom: Option<u16>, previous: u16, tls: &Tls) -> 
     }
     let listener = listener.ok_or(Error::PortInUse)?;
     let port = listener.local_addr()?.port();
-    let (scheme, name) = match &acceptor {
-        Some(_) => ("https", tls.hostname.clone()),
+    let (scheme, name) = match &identity {
+        Some(identity) => ("https", identity.name.clone()),
         None => ("http", SocketAddr::new(ip, 0).ip().to_string()),
     };
-    let name = if ip.is_ipv6() && acceptor.is_none() {
+    let name = if ip.is_ipv6() && identity.is_none() {
         format!("[{name}]")
     } else {
         name
     };
     // Browsers leave out the default port.
-    let default = if acceptor.is_some() { 443 } else { 80 };
+    let default = if identity.is_some() { 443 } else { 80 };
     let host = if port == default {
         name
     } else {
@@ -105,7 +136,7 @@ pub async fn bind(ip: IpAddr, custom: Option<u16>, previous: u16, tls: &Tls) -> 
     };
     Ok(Bound {
         listener,
-        tls: acceptor,
+        tls: identity.map(|i| i.acceptor),
         port,
         origin: format!("{scheme}://{host}"),
         host,
@@ -125,17 +156,21 @@ fn load_tls(tls: &Tls) -> Result<TlsAcceptor> {
     if certificates.is_empty() || !valid_name {
         return Err(Error::Certificate);
     }
+    let config = server_config()?
+        .with_single_cert(certificates, key)
+        .map_err(|_| Error::Certificate)?;
+    Ok(TlsAcceptor::from(Arc::new(config)))
+}
+
+fn server_config() -> Result<rustls::ConfigBuilder<rustls::ServerConfig, WantsServerCert>> {
     // Deprecated for lacking post-quantum key exchange. The alternative needs
     // extra build tools, and a local network is not recorded for later.
     #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
-    let config = rustls::ServerConfig::builder_with_provider(provider)
+    Ok(rustls::ServerConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|_| Error::Certificate)?
-        .with_no_client_auth()
-        .with_single_cert(certificates, key)
-        .map_err(|_| Error::Certificate)?;
-    Ok(TlsAcceptor::from(Arc::new(config)))
+        .with_no_client_auth())
 }
 
 #[derive(Default)]
@@ -267,6 +302,7 @@ mod tests {
         let made = rcgen::generate_simple_self_signed(["glide.test".to_string()]).unwrap();
         let tls = Tls {
             enabled: true,
+            automatic: false,
             hostname: "glide.test".into(),
             certificate: dir.path().join("cert.pem"),
             private_key: dir.path().join("key.pem"),

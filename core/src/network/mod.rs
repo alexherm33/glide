@@ -51,6 +51,9 @@ pub struct ServerInfo {
     /// Address without pairing token, for example `http://192.168.1.20:47800`.
     pub address: Option<String>,
     pub encrypted: bool,
+    /// Whether the name in the address can be looked up here. `None` while that
+    /// is unknown, and for addresses without a name.
+    pub name_found: Option<bool>,
     pub error: Option<&'static str>,
 }
 
@@ -63,6 +66,7 @@ impl Default for ServerInfo {
             port: 0,
             address: None,
             encrypted: false,
+            name_found: None,
             error: None,
         }
     }

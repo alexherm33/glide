@@ -279,3 +279,19 @@ async fn changing_the_port_moves_the_service_and_replaces_the_link() {
     assert_eq!(rig.engine.server_info().error, Some("port-in-use"));
     assert!(rig.engine.snapshot().pairing.is_none());
 }
+
+#[tokio::test]
+async fn the_home_screen_icon_needs_no_pairing() {
+    let rig = Rig::new().await;
+    for (file, kind) in [
+        ("apple-touch-icon.png", "image/png"),
+        ("icon-192.png", "image/png"),
+        ("icon-512.png", "image/png"),
+        ("manifest.webmanifest", "application/manifest+json"),
+    ] {
+        let url = format!("{}/{file}", rig.origin);
+        let reply = reqwest::get(url).await.unwrap();
+        assert_eq!(reply.status(), StatusCode::OK, "{file}");
+        assert_eq!(reply.headers()["content-type"], kind, "{file}");
+    }
+}

@@ -4,6 +4,7 @@
 //! reaches what is defined here, so remote devices have no path to privileged
 //! desktop functionality.
 
+pub mod certificate;
 pub mod engine;
 pub mod error;
 pub mod events;

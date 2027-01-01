@@ -42,7 +42,7 @@ Plain HTTP on a local network is **not encrypted**. Options investigated:
 
 1. **Self-signed HTTPS.** Rejected: it requires people to click through a browser warning.
 2. **WebRTC DataChannels (DTLS).** Encrypts the data, but the page's JavaScript still arrives over HTTP. Someone who can alter traffic can alter that script. It stops passive listening only, and would have to be described that way.
-3. **HTTPS with a certificate the phone already trusts.** Real protection. Needs a domain or a private CA that the user manages.
+3. **HTTPS with a certificate the phone already trusts.** Real protection. Built in two optional forms: the user's own certificate, and an automatic one from Let's Encrypt for a free DuckDNS name (`core/src/certificate`).
 
 Decision: HTTP by default with a clear notice, and option 3 as an optional setting. Option 2 stays on the roadmap in `docs/TRANSPORT.md`.
 

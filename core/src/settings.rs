@@ -40,11 +40,14 @@ pub enum Organise {
     Date,
 }
 
-/// A certificate the user's devices already trust.
+/// Encryption with a certificate the user's devices already trust.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Tls {
     pub enabled: bool,
+    /// Glide requests and renews the certificate. The fields below are for
+    /// people who bring their own.
+    pub automatic: bool,
     pub hostname: String,
     pub certificate: PathBuf,
     pub private_key: PathBuf,

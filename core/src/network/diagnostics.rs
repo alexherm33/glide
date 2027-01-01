@@ -86,6 +86,9 @@ pub fn evaluate(facts: &Facts) -> Vec<Check> {
         }
         ServerStatus::Running => check("service", "unreachable", Problem, server.address.clone()),
         ServerStatus::Offline => check("service", "offline", Problem, None),
+        _ if server.error.is_some_and(|e| e.contains("certificate")) => {
+            check("service", "certificate", Problem, None)
+        }
         _ => check("service", "failed", Problem, server.error.map(String::from)),
     });
 
@@ -98,6 +101,12 @@ pub fn evaluate(facts: &Facts) -> Vec<Check> {
             AdapterKind::Vpn => check("adapter", "vpn", Problem, detail),
             _ => check("adapter", "virtual", Warning, detail),
         });
+    }
+
+    match server.name_found {
+        Some(true) => checks.push(check("name", "found", Ok, None)),
+        Some(false) => checks.push(check("name", "missing", Problem, None)),
+        None => {}
     }
 
     if let Some(vpn) = server.adapters.iter().find(|a| a.kind == AdapterKind::Vpn) {
@@ -165,6 +174,17 @@ mod tests {
         assert_eq!(result(&f, "firewall"), Some("blocked"));
         f.remote_requests = 3;
         assert_eq!(result(&f, "firewall"), Some("reached"));
+    }
+
+    #[test]
+    fn a_name_that_cannot_be_found_is_a_problem() {
+        let mut f = facts();
+        assert_eq!(result(&f, "name"), None);
+        f.server.name_found = Some(false);
+        assert_eq!(result(&f, "name"), Some("missing"));
+        f.server.status = ServerStatus::Failed;
+        f.server.error = Some("certificate-expired");
+        assert_eq!(result(&f, "service"), Some("certificate"));
     }
 
     #[test]

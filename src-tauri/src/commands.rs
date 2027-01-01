@@ -283,6 +283,23 @@ pub async fn pick_certificate(window: WebviewWindow) -> Option<PathBuf> {
 }
 
 #[tauri::command]
+pub async fn setup_certificate(app: State<'_, App>, name: String, token: String) -> Reply<()> {
+    let setup = app.engine.setup_certificate(&name, &token);
+    setup.await.map_err(code)
+}
+
+#[tauri::command]
+pub async fn renew_certificate(app: State<'_, App>) -> Reply<()> {
+    app.engine.renew_certificate(true).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn remove_certificate(app: State<'_, App>) -> Reply<()> {
+    app.engine.remove_certificate().await.map_err(code)
+}
+
+#[tauri::command]
 pub async fn clear_temp(handle: AppHandle, app: State<'_, App>) -> Reply<u64> {
     let mut freed = app.engine.clear_temp().await.map_err(code)?;
     let Ok(cache) = handle.path().app_cache_dir() else {

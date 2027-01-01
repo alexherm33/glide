@@ -41,6 +41,10 @@ export const desktop = {
   clearHistory: (id: string | null) => invoke<void>("clear_history", { id }),
   updateSettings: (settings: Settings) => invoke<void>("update_settings", { settings }),
   pickCertificate: () => invoke<string | null>("pick_certificate"),
+  setupCertificate: (name: string, token: string) =>
+    invoke<void>("setup_certificate", { name, token }),
+  renewCertificate: () => invoke<void>("renew_certificate"),
+  removeCertificate: () => invoke<void>("remove_certificate"),
   clearTemp: () => invoke<number>("clear_temp"),
   diagnose: () => invoke<Check[]>("diagnose"),
   setCompact: (compact: boolean) => invoke<void>("set_compact", { compact }),

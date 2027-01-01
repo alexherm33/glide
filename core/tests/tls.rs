@@ -17,6 +17,7 @@ fn write_certificate(dir: &Path) -> (Tls, rustls::pki_types::CertificateDer<'sta
     let made = rcgen::generate_simple_self_signed([NAME.to_string()]).unwrap();
     let tls = Tls {
         enabled: true,
+        automatic: false,
         hostname: NAME.into(),
         certificate: dir.join("cert.pem"),
         private_key: dir.join("key.pem"),

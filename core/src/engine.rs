@@ -2,6 +2,7 @@
 
 use crate::{
     Audience, Error, Event, Result, Settings,
+    certificate::{CertificateInfo, Certificates, Services},
     events::{Envelope, TextMessage},
     network::{
         self, ServerInfo, ServerStatus,
@@ -11,6 +12,7 @@ use crate::{
     preview,
     security::ratelimit::RateLimit,
     server,
+    settings::Tls,
     storage::{
         history::{History, HistoryEntry},
         remembered::{Remembered, RememberedStore},
@@ -56,6 +58,7 @@ pub struct EngineOptions {
     pub bind: Option<IpAddr>,
     /// Replaceable, so that a full disk can be tested.
     pub free_space: fn(&Path) -> io::Result<u64>,
+    pub services: Services,
 }
 
 impl EngineOptions {
@@ -66,6 +69,7 @@ impl EngineOptions {
             computer_name,
             bind: None,
             free_space: |path| fs4::available_space(path),
+            services: Services::default(),
         }
     }
 }
@@ -94,7 +98,8 @@ pub struct Engine {
     runtime: Handle,
     settings: RwLock<Settings>,
     events: broadcast::Sender<Envelope>,
-    server: Mutex<ServerInfo>,
+    pub(crate) server: Mutex<ServerInfo>,
+    pub(crate) certificates: Certificates,
     running: AsyncMutex<Option<Running>>,
     slots: RwLock<Slots>,
     saving: AtomicBool,
@@ -126,6 +131,7 @@ pub struct Snapshot {
     pub texts: Vec<TextMessage>,
     pub history: Vec<HistoryEntry>,
     pub settings: Settings,
+    pub certificate: Option<CertificateInfo>,
     pub download_dir: PathBuf,
     pub heic_supported: bool,
 }
@@ -139,6 +145,10 @@ impl Engine {
             runtime: Handle::current(),
             events: broadcast::channel(1024).0,
             server: Mutex::default(),
+            certificates: Certificates::load(
+                options.data_dir.join("certificate.json"),
+                options.services.clone(),
+            ),
             running: AsyncMutex::new(None),
             slots: RwLock::new(Slots::new(settings.max_concurrent)),
             saving: AtomicBool::new(false),
@@ -234,6 +244,7 @@ impl Engine {
             texts: self.texts.lock().clone(),
             history: self.history.list(),
             settings: self.settings(),
+            certificate: self.certificates.info(),
             download_dir: self.download_dir(),
             heic_supported: preview::heic_supported(),
         }
@@ -430,7 +441,13 @@ impl Engine {
         };
         info.adapter = Some(adapter.clone());
 
-        match server::bind(adapter.ip, settings.port, previous_port, &settings.tls).await {
+        let bound = match self.identity(&settings.tls) {
+            Ok(identity) => server::bind(adapter.ip, settings.port, previous_port, identity).await,
+            // Never without encryption instead: the user asked for it.
+            Err(error) => Err(error),
+        };
+        let automatic = settings.tls.enabled && settings.tls.automatic;
+        match bound {
             Ok(bound) => {
                 let stop = self.shutdown.child_token();
                 info.status = ServerStatus::Running;
@@ -447,7 +464,22 @@ impl Engine {
                 info.error = Some(error.code());
             }
         }
+        let running = info.status == ServerStatus::Running;
         self.publish_server(info);
+        if automatic && running {
+            self.announce_address(adapter.ip);
+        }
+    }
+
+    fn identity(&self, tls: &Tls) -> Result<Option<server::Identity>> {
+        Ok(match (tls.enabled, tls.automatic) {
+            (false, _) => None,
+            (true, false) => Some(server::Identity::own(tls)?),
+            (true, true) => {
+                let (name, slot) = self.certificates.identity()?;
+                Some(server::Identity::automatic(name, slot)?)
+            }
+        })
     }
 
     fn publish_server(self: &Arc<Self>, info: ServerInfo) {
@@ -524,6 +556,12 @@ impl Engine {
         let engine = self.clone();
         self.spawn(async move {
             loop {
+                // Also right after the start: the computer may have been off for long.
+                engine.renew_certificate(false).await;
+                let server = engine.server_info();
+                if let (Some(false), Some(adapter)) = (server.name_found, server.adapter) {
+                    engine.announce_address(adapter.ip); // The internet may be back.
+                }
                 tokio::time::sleep(HOUSEKEEPING).await;
                 for device in engine.sessions.idle() {
                     engine.disconnect(&device);

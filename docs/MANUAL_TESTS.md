@@ -35,6 +35,9 @@ Repeat for iPhone Safari, Android Chrome, Android Firefox, and Edge and Firefox 
 - [ ] PC on Ethernet, phone on Wi-Fi
 - [ ] Both on Wi-Fi
 - [ ] Router without an internet connection
+- [ ] Automatic certificate: set up with a real DuckDNS name, then connect with an iPhone and an Android phone without a warning
+- [ ] Automatic certificate without internet: the warning appears and connecting without encryption works
+- [ ] Automatic certificate with a virus scanner that inspects HTTPS
 - [ ] Windows mobile hotspot
 - [ ] Guest Wi-Fi: the connection check gives useful advice
 - [ ] VPN active on the PC

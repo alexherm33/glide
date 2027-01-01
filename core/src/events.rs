@@ -1,4 +1,5 @@
 use crate::{
+    certificate::Step,
     network::ServerInfo,
     pairing::{Device, PairRequest, PairingInfo},
     storage::history::HistoryEntry,
@@ -57,6 +58,10 @@ pub enum Control {
     rename_all_fields = "camelCase"
 )]
 pub enum Event {
+    /// Progress of a request for an automatic certificate.
+    Certificate {
+        step: Step,
+    },
     Server {
         server: ServerInfo,
     },

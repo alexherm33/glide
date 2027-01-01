@@ -32,6 +32,20 @@ jobs:
       - run: npm run build:frontend
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      # The test version of Let's Encrypt, for the automatic certificate.
+      - name: Get Pebble
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/pebble" && cd "$RUNNER_TEMP/pebble"
+          for program in pebble pebble-challtestsrv; do
+            curl -fsSLO "https://github.com/letsencrypt/pebble/releases/download/v2.10.3/$program-windows-amd64.tar.gz"
+          done
+          echo "f08c083a43d20fe6c532d6ac4647ef632d7b02f3d7cea8015da711974b84813d *pebble-windows-amd64.tar.gz" > sums
+          echo "f4d9d9522a5c7e21c9bbe8b474eeb0674e6cfc0d25b0e665dd25ffc6dea7cdf4 *pebble-challtestsrv-windows-amd64.tar.gz" >> sums
+          sha256sum -c sums
+          for file in *.tar.gz; do tar -xzf "$file"; done
+          find . -name '*.exe' -exec mv {} . \;
+          echo "PEBBLE_DIR=$(cygpath -m "$PWD")" >> "$GITHUB_ENV"
       - run: cargo test -p glide-core --locked
       - run: npx tauri build --debug --no-bundle
       # GitHub runs everything as administrator. WebView2 then ignores the

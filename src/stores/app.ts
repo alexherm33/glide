@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { applyProgress, mergeTransfers } from "../../shared/types";
 import { desktop } from "../services/desktop";
 import { playSound } from "../services/sounds";
-import type { Destination, EngineEvent, Settings, Snapshot } from "../types";
+import type { CertificateStep, Destination, EngineEvent, Settings, Snapshot } from "../types";
 
 export type Panel = "settings" | "history" | "diagnostics" | null;
 
@@ -28,6 +28,9 @@ interface AppState {
   toasts: Toast[];
   /** A newer version that can be downloaded. */
   update: string | null;
+  /** What a running request for a certificate is doing. */
+  certificateStep: CertificateStep | null;
+  certificateError: string | null;
 
   load(): Promise<void>;
   apply(event: EngineEvent): void;
@@ -37,6 +40,7 @@ interface AppState {
   clearStaged(): void;
   answerDestination(batch: string, folder: string | null): Promise<void>;
   saveSettings(change: Partial<Settings>): Promise<void>;
+  setupCertificate(name: string, token: string): Promise<boolean>;
   toast(key: string, values?: Toast["values"], error?: boolean): void;
   dismissToast(id: number): void;
   setUpdate(version: string | null): void;
@@ -60,6 +64,8 @@ export const useApp = create<AppState>((set, get) => {
     draft: "",
     toasts: [],
     update: null,
+    certificateStep: null,
+    certificateError: null,
 
     async load() {
       set({ data: await desktop.snapshot() });
@@ -119,6 +125,9 @@ export const useApp = create<AppState>((set, get) => {
         case "history":
           patch({ history: event.entries });
           break;
+        case "certificate":
+          if (get().certificateStep) set({ certificateStep: event.step });
+          break;
         case "config":
         case "resync":
           void get().load();
@@ -155,6 +164,20 @@ export const useApp = create<AppState>((set, get) => {
       patch({ settings });
       if (!(await get().attempt(desktop.updateSettings(settings))))
         patch({ settings: data.settings });
+    },
+
+    async setupCertificate(name, token) {
+      set({ certificateStep: "name", certificateError: null });
+      try {
+        await desktop.setupCertificate(name, token);
+        await get().load();
+        return true;
+      } catch (error) {
+        set({ certificateError: String(error) });
+        return false;
+      } finally {
+        set({ certificateStep: null });
+      }
     },
 
     toast(key, values, error = false) {

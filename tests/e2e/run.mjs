@@ -208,6 +208,14 @@ try {
       await window.getByRole("dialog").getByRole("button", { name: tab, exact: true }).click();
       await shot(window, `desktop-settings-${tab.split(" ")[0].toLowerCase()}`);
     }
+    await window.getByRole("dialog").getByRole("button", { name: "Network", exact: true }).click();
+    await window.getByLabel("Encryption", { exact: true }).selectOption("automatic");
+    await window.getByLabel("Name", { exact: true }).fill("not a name");
+    await window.getByLabel("Token", { exact: true }).fill("x");
+    await window.getByRole("checkbox").check();
+    await window.getByRole("button", { name: "Set up encryption" }).click();
+    await window.getByText("DuckDNS does not accept this name and token").waitFor();
+    await window.getByLabel("Encryption", { exact: true }).selectOption("off");
     await window.getByRole("dialog").getByRole("button", { name: "About", exact: true }).click();
     await window.getByRole("button", { name: "Show", exact: true }).click();
     const licences = window.getByRole("dialog", { name: "Open-source licences" });

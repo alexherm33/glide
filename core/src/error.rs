@@ -46,6 +46,20 @@ pub enum Error {
     PortInUse,
     #[error("certificate could not be loaded")]
     Certificate,
+    #[error("there is no automatic certificate yet")]
+    NoCertificate,
+    #[error("the certificate has expired")]
+    CertificateExpired,
+    #[error("the certificate authority refused")]
+    CertificateRefused,
+    #[error("too many certificates were requested")]
+    CertificateLimit,
+    #[error("the name or token is not right")]
+    NameRefused,
+    #[error("already working on it")]
+    Busy,
+    #[error("no internet connection")]
+    NoInternet,
     #[error("format is not supported")]
     Unsupported,
     #[error("file system error: {0}")]
@@ -73,6 +87,13 @@ impl Error {
             Error::NoNetwork => "no-network",
             Error::PortInUse => "port-in-use",
             Error::Certificate => "certificate",
+            Error::NoCertificate => "no-certificate",
+            Error::CertificateExpired => "certificate-expired",
+            Error::CertificateRefused => "certificate-refused",
+            Error::CertificateLimit => "certificate-limit",
+            Error::NameRefused => "name-refused",
+            Error::Busy => "busy",
+            Error::NoInternet => "no-internet",
             Error::Unsupported => "unsupported",
             Error::Io(e) if e.kind() == std::io::ErrorKind::StorageFull => "no-space",
             Error::Io(e) if e.kind() == std::io::ErrorKind::PermissionDenied => "no-permission",
@@ -95,9 +116,17 @@ impl Error {
             Error::Checksum => StatusCode::UNPROCESSABLE_ENTITY,
             Error::Range(_) => StatusCode::RANGE_NOT_SATISFIABLE,
             Error::Unsupported => StatusCode::UNSUPPORTED_MEDIA_TYPE,
-            Error::NoNetwork | Error::PortInUse | Error::Certificate | Error::Io(_) => {
-                StatusCode::INTERNAL_SERVER_ERROR
-            }
+            Error::NoNetwork
+            | Error::PortInUse
+            | Error::Certificate
+            | Error::NoCertificate
+            | Error::CertificateExpired
+            | Error::CertificateRefused
+            | Error::CertificateLimit
+            | Error::NameRefused
+            | Error::Busy
+            | Error::NoInternet
+            | Error::Io(_) => StatusCode::INTERNAL_SERVER_ERROR,
         }
     }
 }

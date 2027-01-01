@@ -26,6 +26,8 @@ export interface ServerInfo {
   port: number;
   address: string | null;
   encrypted: boolean;
+  /** Whether the name in the address can be looked up. Null while unknown. */
+  nameFound: boolean | null;
   error: string | null;
 }
 
@@ -84,11 +86,26 @@ export interface Settings {
   adapter: string | null;
   port: number | null;
   deviceName: string | null;
-  tls: { enabled: boolean; hostname: string; certificate: string; privateKey: string };
+  tls: {
+    enabled: boolean;
+    automatic: boolean;
+    hostname: string;
+    certificate: string;
+    privateKey: string;
+  };
   pairingMinutes: number;
   historyDays: number;
   privateMode: boolean;
 }
+
+export interface CertificateInfo {
+  name: string;
+  expiresAt: number;
+  /** Why the last renewal failed. */
+  problem: string | null;
+}
+
+export type CertificateStep = "name" | "proof" | "issue";
 
 export interface Snapshot {
   computerName: string;
@@ -101,6 +118,7 @@ export interface Snapshot {
   texts: TextMessage[];
   history: HistoryEntry[];
   settings: Settings;
+  certificate: CertificateInfo | null;
   downloadDir: string;
   heicSupported: boolean;
 }
@@ -132,5 +150,6 @@ export type EngineEvent =
   | { type: "text"; message: TextMessage }
   | ({ type: "askDestination" } & Destination)
   | { type: "history"; entries: HistoryEntry[] }
+  | { type: "certificate"; step: CertificateStep }
   | { type: "config" }
   | { type: "resync" };

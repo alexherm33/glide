@@ -31,17 +31,23 @@ hyper-util = { version = "0.1.23", features = ["tokio", "server", "http1", "serv
 tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
 bytes = "1"
 chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+instant-acme = { version = "0.8.6", default-features = false, features = ["ring"] }
+rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "system-proxy", "query"] }
+x509-parser = "0.18"
+http = "1"
+http-body-util = "0.1"
 
 [dev-dependencies]
 reqwest = { version = "0.13", default-features = false, features = ["json", "stream"] }
 tokio-tungstenite = "0.30"
 tempfile = "3"
-rcgen = { version = "0.14", default-features = false, features = ["ring", "pem"] }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_Graphics_Imaging",
+  "Win32_Security_Cryptography",
   "Win32_Networking_NetworkListManager",
   "Win32_NetworkManagement_WindowsFirewall",
   "Win32_Storage_FileSystem",

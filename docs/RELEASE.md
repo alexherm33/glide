@@ -1,7 +1,7 @@
 # Release checklist
 
 1. Set the repository address in `src-tauri/Cargo.toml` (`repository`). The About tab shows the project page and the update check only when it is filled in.
-2. Raise the version in `Cargo.toml` and `package.json`.
+2. Raise the version in `Cargo.toml`, `package.json` and `src-tauri/tauri.conf.json`.
 3. Run everything: `npm run lint`, `npm run typecheck`, `npm test`, `cargo fmt --all --check`, `cargo clippy --workspace --all-targets`, `cargo test -p glide-core`.
 4. Build with `npm run build`, then run `npm run test:e2e` and `npm run bench`. Update the figures in `docs/PERFORMANCE.md`.
 5. Check dependencies: `npm audit --omit=dev` and `cargo audit`.

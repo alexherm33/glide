@@ -24,11 +24,13 @@ Sessions end when Glide closes, when you disconnect a device, or after 12 hours 
 
 At the start and once a day, Glide asks GitHub over HTTPS for the number of the newest version. GitHub sees your IP address, as any website does, and no other information about you. Glide never downloads or installs anything by itself. You can turn this off under **Settings > General**.
 
+Only if you set up an automatic certificate, Glide also contacts DuckDNS and Let's Encrypt. [docs/TRANSPORT.md](docs/TRANSPORT.md) lists what they learn. The DuckDNS token and the private key are encrypted with your Windows account and never appear in settings, logs or error messages. If the certificate cannot be used, Glide stops accepting connections instead of falling back to HTTP; only you can turn encryption off.
+
 Glide listens only on the chosen network adapter. It does not change firewall settings, does not open ports on your router and never asks for administrator rights.
 
 ## What Glide does not protect
 
-- **Plain HTTP can be read and changed by someone in control of your network.** That includes the files and the session cookie. Do not use Glide on public or shared Wi-Fi without your own certificate. See [docs/TRANSPORT.md](docs/TRANSPORT.md).
+- **Plain HTTP can be read and changed by someone in control of your network.** That includes the files and the session cookie. Do not use Glide on public or shared Wi-Fi without encryption turned on. See [docs/TRANSPORT.md](docs/TRANSPORT.md).
 - Someone who can use your Windows account can read your files, with or without Glide.
 - Glide does not scan files for viruses.
 
