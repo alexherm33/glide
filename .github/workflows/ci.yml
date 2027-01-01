@@ -23,6 +23,8 @@ jobs:
           cache: npm
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
@@ -32,4 +34,7 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test -p glide-core --locked
       - run: npx tauri build --debug --no-bundle
+      # GitHub runs everything as administrator. WebView2 then ignores the
+      # environment variable that the test uses to reach the window.
+      - run: reg add HKLM\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments /v Glide.exe /d "--remote-debugging-port=9333" /f
       - run: npm run test:e2e
