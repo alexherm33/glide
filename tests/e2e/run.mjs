@@ -78,17 +78,21 @@ async function connect() {
       );
     }
     try {
-      return await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG_PORT}`);
+      const browser = await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG_PORT}`);
+      // The browser may be ready before the window has its page.
+      const page = browser.contexts()[0]?.pages()[0];
+      if (page) return page;
+      await browser.close();
     } catch {
-      await new Promise((r) => setTimeout(r, 250));
+      // Not ready yet.
     }
+    await new Promise((r) => setTimeout(r, 250));
   }
   throw new Error("the window did not open within a minute");
 }
 
 try {
-  const desktopBrowser = await step("the window opens", connect);
-  const window = desktopBrowser.contexts()[0].pages()[0];
+  const window = await step("the window opens", connect);
   const problems = [];
   const watch = (page, name) => {
     page.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
