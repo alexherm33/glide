@@ -13,7 +13,7 @@ use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_opener::OpenerExt;
 
 /// An error code that the interface translates.
-type Reply<T> = Result<T, String>;
+pub type Reply<T> = Result<T, String>;
 
 fn code(error: Error) -> String {
     error.code().into()
@@ -326,7 +326,7 @@ pub struct AppInfo {
     repository: &'static str,
 }
 
-const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
+pub const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 
 #[tauri::command]
 pub fn app_info() -> AppInfo {
@@ -336,15 +336,14 @@ pub fn app_info() -> AppInfo {
     }
 }
 
-/// Opens the project or its releases in the browser. Glide itself makes no
-/// connection to the internet.
+/// Opens the project or its newest release in the browser.
 #[tauri::command]
 pub fn open_repository(app: AppHandle, releases: bool) -> Reply<()> {
     if REPOSITORY.is_empty() {
         return Err("invalid".into());
     }
     let url = match releases {
-        true => format!("{REPOSITORY}/releases"),
+        true => format!("{REPOSITORY}/releases/latest"),
         false => REPOSITORY.into(),
     };
     app.opener().open_url(url, None::<&str>).map_err(other)

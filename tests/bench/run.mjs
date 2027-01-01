@@ -45,6 +45,7 @@ writeFileSync(
   join(data, "settings.json"),
   JSON.stringify({
     language: "en",
+    checkUpdates: false,
     downloadDir: join(work, "received"),
     notifications: false,
     sounds: false,

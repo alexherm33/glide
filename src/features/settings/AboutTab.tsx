@@ -10,6 +10,21 @@ export function AboutTab() {
   const { t } = useText();
   const attempt = useApp((s) => s.attempt);
   const [info, setInfo] = useState<{ version: string; repository: string } | null>(null);
+  const update = useApp((s) => s.update);
+  const setUpdate = useApp((s) => s.setUpdate);
+  const [checking, setChecking] = useState(false);
+  const [newest, setNewest] = useState(false);
+  const check = async () => {
+    setChecking(true);
+    const done = await attempt(
+      desktop.checkUpdate().then((version) => {
+        setUpdate(version);
+        setNewest(version === null);
+      }),
+    );
+    if (!done) setNewest(false);
+    setChecking(false);
+  };
   const [licences, setLicences] = useState<string | null>(null);
   const showLicences = async () => setLicences(await (await fetch("/licenses.txt")).text());
   useEffect(() => {
@@ -50,8 +65,25 @@ export function AboutTab() {
           <SettingRow title={t("repository")} note={info.repository}>
             <Button onClick={() => void attempt(desktop.openRepository(false))}>{t("open")}</Button>
           </SettingRow>
-          <SettingRow title={t("checkUpdates")} note={t("checkUpdatesNote")}>
-            <Button onClick={() => void attempt(desktop.openRepository(true))}>{t("open")}</Button>
+          <SettingRow
+            title={t("checkUpdates")}
+            note={
+              update
+                ? t("updateAvailable", { version: update })
+                : newest
+                  ? t("upToDate")
+                  : undefined
+            }
+          >
+            {update ? (
+              <Button onClick={() => void attempt(desktop.openRepository(true))}>
+                {t("download")}
+              </Button>
+            ) : (
+              <Button disabled={checking} onClick={() => void check()}>
+                {t("checkNow")}
+              </Button>
+            )}
           </SettingRow>
         </div>
       )}

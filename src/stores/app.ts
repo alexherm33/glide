@@ -26,6 +26,8 @@ interface AppState {
   composing: string | null;
   draft: string;
   toasts: Toast[];
+  /** A newer version that can be downloaded. */
+  update: string | null;
 
   load(): Promise<void>;
   apply(event: EngineEvent): void;
@@ -37,6 +39,7 @@ interface AppState {
   saveSettings(change: Partial<Settings>): Promise<void>;
   toast(key: string, values?: Toast["values"], error?: boolean): void;
   dismissToast(id: number): void;
+  setUpdate(version: string | null): void;
   /** Runs a command and shows its error, if any. */
   attempt(action: Promise<unknown>): Promise<boolean>;
 }
@@ -56,6 +59,7 @@ export const useApp = create<AppState>((set, get) => {
     composing: null,
     draft: "",
     toasts: [],
+    update: null,
 
     async load() {
       set({ data: await desktop.snapshot() });
@@ -159,6 +163,8 @@ export const useApp = create<AppState>((set, get) => {
       setTimeout(() => get().dismissToast(id), error ? 7000 : 3000);
     },
     dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
+
+    setUpdate: (update) => set({ update }),
 
     async attempt(action) {
       try {

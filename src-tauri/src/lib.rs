@@ -6,6 +6,7 @@ mod locations;
 mod strings;
 mod system;
 mod tray;
+mod updates;
 
 use glide_core::{Engine, EngineOptions};
 use std::{path::PathBuf, sync::Arc};
@@ -77,6 +78,7 @@ pub fn run() {
             commands::app_info,
             commands::open_repository,
             commands::window_ready,
+            updates::check_update,
         ])
         .setup(|app| {
             let places = locations::find(app.handle())?;

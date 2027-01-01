@@ -61,6 +61,7 @@ pub struct Settings {
     pub sounds: bool,
     pub compact: bool,
     pub explorer_menu: bool,
+    pub check_updates: bool,
     pub shortcuts: BTreeMap<String, String>,
 
     pub download_dir: Option<PathBuf>,
@@ -92,6 +93,7 @@ impl Default for Settings {
             sounds: true,
             compact: false,
             explorer_menu: false,
+            check_updates: true,
             shortcuts: BTreeMap::new(),
             download_dir: None,
             ask_destination: false,

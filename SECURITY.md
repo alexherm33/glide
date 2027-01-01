@@ -22,6 +22,8 @@ Glide runs a small web server on your local network, and treats every request as
 
 Sessions end when Glide closes, when you disconnect a device, or after 12 hours without activity. Remembered devices are optional and expire after 90 days; only a hash of their key is stored.
 
+At the start and once a day, Glide asks GitHub over HTTPS for the number of the newest version. GitHub sees your IP address, as any website does, and no other information about you. Glide never downloads or installs anything by itself. You can turn this off under **Settings > General**.
+
 Glide listens only on the chosen network adapter. It does not change firewall settings, does not open ports on your router and never asks for administrator rights.
 
 ## What Glide does not protect

@@ -190,13 +190,12 @@
   "resetShortcuts": "Standaard herstellen",
   "shortcutTaken": "Al in gebruik voor: {action}",
   "version": "Versie {version}",
-  "privacyText": "Glide heeft geen account, geen tracking en geen server. Bestanden gaan rechtstreeks van het ene toestel naar het andere. Glide maakt zelf nooit verbinding met het internet.",
+  "privacyText": "Glide heeft geen account, geen tracking en geen server. Bestanden gaan rechtstreeks van het ene toestel naar het andere. Glide gebruikt het internet alleen om een nieuwe versie te zoeken, en dat kun je uitzetten.",
   "licenceText": "Opensource onder de MIT-licentie. Gebruikte bibliotheken houden hun eigen licentie.",
   "licences": "Opensourcelicenties",
   "show": "Tonen",
   "repository": "Projectpagina",
   "checkUpdates": "Zoeken naar een nieuwe versie",
-  "checkUpdatesNote": "Opent de downloadpagina in je browser.",
   "diagTitle": "Verbindingscontrole",
   "diagRunning": "Controleren",
   "diagAgain": "Opnieuw controleren",
@@ -238,5 +237,12 @@
   "notifyText": "{name} stuurde tekst",
   "notifyReceived": "{file} ontvangen van {name}",
   "trayOpen": "Glide openen",
-  "trayQuit": "Afsluiten"
+  "trayQuit": "Afsluiten",
+  "checkNow": "Nu controleren",
+  "upToDate": "Je hebt de nieuwste versie.",
+  "updateAvailable": "Glide {version} is beschikbaar.",
+  "download": "Downloaden",
+  "autoUpdates": "Nieuwe versies zoeken",
+  "autoUpdatesNote": "Bij het starten en één keer per dag, via GitHub. Er wordt niets vanzelf geïnstalleerd.",
+  "error_update-check": "Zoeken naar een nieuwe versie is mislukt. Controleer je internetverbinding of probeer het later opnieuw."
 }

@@ -26,6 +26,20 @@ pub fn random_bytes<const N: usize>() -> [u8; N] {
     bytes
 }
 
+/// The version in `tag` (such as `v1.2.3`) if it is newer than `current`.
+/// Anything that is not three plain numbers is ignored.
+pub fn is_newer(tag: &str, current: &str) -> Option<String> {
+    let parse = |version: &str| -> Option<[u32; 3]> {
+        let parts: Vec<u32> = version
+            .split('.')
+            .map(|n| n.parse().ok())
+            .collect::<Option<_>>()?;
+        parts.try_into().ok()
+    };
+    let version = tag.strip_prefix('v').unwrap_or(tag);
+    (parse(version)? > parse(current)?).then(|| version.to_string())
+}
+
 /// Four digits, without bias.
 pub fn random_code() -> String {
     loop {
@@ -86,6 +100,15 @@ pub fn write_json<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_higher_version_numbers_count_as_new() {
+        assert_eq!(is_newer("v0.2.0", "0.1.9").as_deref(), Some("0.2.0"));
+        assert_eq!(is_newer("0.10.0", "0.9.0").as_deref(), Some("0.10.0"));
+        for tag in ["v0.1.0", "v0.0.9", "v1", "v1.0.0-beta", "<b>9.9.9</b>", ""] {
+            assert_eq!(is_newer(tag, "0.1.0"), None, "{tag}");
+        }
+    }
 
     #[test]
     fn tokens_are_long_and_unique() {

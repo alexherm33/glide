@@ -73,6 +73,7 @@ export interface Settings {
   sounds: boolean;
   compact: boolean;
   explorerMenu: boolean;
+  checkUpdates: boolean;
   shortcuts: Record<string, string>;
   downloadDir: string | null;
   askDestination: boolean;

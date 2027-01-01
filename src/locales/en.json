@@ -190,13 +190,12 @@
   "resetShortcuts": "Restore defaults",
   "shortcutTaken": "Already used for: {action}",
   "version": "Version {version}",
-  "privacyText": "Glide has no account, no tracking and no server. Files go straight from one device to the other. Glide itself never connects to the internet.",
+  "privacyText": "Glide has no account, no tracking and no server. Files go straight from one device to the other. Glide uses the internet only to look for a new version, and you can turn that off.",
   "licenceText": "Open source under the MIT licence. Included libraries keep their own licences.",
   "licences": "Open-source licences",
   "show": "Show",
   "repository": "Project page",
   "checkUpdates": "Look for a new version",
-  "checkUpdatesNote": "Opens the download page in your browser.",
   "diagTitle": "Connection check",
   "diagRunning": "Checking",
   "diagAgain": "Check again",
@@ -238,5 +237,12 @@
   "notifyText": "{name} sent text",
   "notifyReceived": "{file} received from {name}",
   "trayOpen": "Open Glide",
-  "trayQuit": "Quit"
+  "trayQuit": "Quit",
+  "checkNow": "Check now",
+  "upToDate": "You have the newest version.",
+  "updateAvailable": "Glide {version} is available.",
+  "download": "Download",
+  "autoUpdates": "Look for new versions",
+  "autoUpdatesNote": "At the start and once a day, through GitHub. Nothing is installed by itself.",
+  "error_update-check": "Could not look for a new version. Check your internet connection or try again later."
 }

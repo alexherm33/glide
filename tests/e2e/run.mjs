@@ -43,6 +43,7 @@ writeFileSync(
   join(data, "settings.json"),
   JSON.stringify({
     language: "en",
+    checkUpdates: false,
     theme: "dark",
     downloadDir: received,
     sounds: false,
@@ -58,6 +59,7 @@ const app = spawn(program, [], {
   },
 });
 const closed = new Promise((done) => app.once("exit", done));
+app.stderr.on("data", (text) => process.stderr.write(text));
 const cleanup = [];
 
 async function step(name, action) {
@@ -68,14 +70,20 @@ async function step(name, action) {
 }
 
 async function connect() {
-  for (let i = 0; i < 60; i++) {
+  // The very first start of WebView2 on a computer can take long.
+  for (let i = 0; i < 240; i++) {
+    if (app.exitCode !== null) {
+      throw new Error(
+        `Glide stopped with code ${app.exitCode}. Close Glide first if it is running`,
+      );
+    }
     try {
       return await chromium.connectOverCDP(`http://127.0.0.1:${DEBUG_PORT}`);
     } catch {
       await new Promise((r) => setTimeout(r, 250));
     }
   }
-  throw new Error("the window did not open. Close Glide first if it is already running");
+  throw new Error("the window did not open within a minute");
 }
 
 try {

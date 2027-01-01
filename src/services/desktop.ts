@@ -46,6 +46,8 @@ export const desktop = {
   setCompact: (compact: boolean) => invoke<void>("set_compact", { compact }),
   appInfo: () => invoke<{ version: string; repository: string }>("app_info"),
   openRepository: (releases: boolean) => invoke<void>("open_repository", { releases }),
+  /** The newer version, or `null` if this is the newest. */
+  checkUpdate: () => invoke<string | null>("check_update"),
   windowReady: () => invoke<void>("window_ready"),
 
   onEvent: (handler: (event: EngineEvent) => void) =>

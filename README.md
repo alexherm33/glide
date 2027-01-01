@@ -6,7 +6,7 @@ Glide moves files between a Windows PC and any phone, tablet or computer on the 
 
 - No account, no cloud, no advertisements, no tracking.
 - No file size limit imposed by Glide. Files go straight to disk, whatever their size.
-- Works without an internet connection.
+- Works without an internet connection. Glide goes online only to ask GitHub whether there is a new version, and you can turn that off.
 - English and Dutch, light and dark.
 
 > **Transfers are not encrypted by default.** Glide uses plain HTTP on your local network, so someone who can intercept traffic there can read what you send. Use it on a network you trust. See [Encryption](docs/TRANSPORT.md).

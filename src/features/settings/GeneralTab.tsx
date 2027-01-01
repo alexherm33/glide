@@ -51,6 +51,13 @@ export function GeneralTab() {
           onChange={(explorerMenu) => void save({ explorerMenu })}
         />
       </SettingRow>
+      <SettingRow title={t("autoUpdates")} note={t("autoUpdatesNote")}>
+        <Switch
+          label={t("autoUpdates")}
+          checked={settings.checkUpdates}
+          onChange={(checkUpdates) => void save({ checkUpdates })}
+        />
+      </SettingRow>
       <SettingRow title={t("notifications")}>
         <Switch
           label={t("notifications")}
