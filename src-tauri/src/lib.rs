@@ -75,6 +75,8 @@ pub fn run() {
             commands::setup_certificate,
             commands::renew_certificate,
             commands::remove_certificate,
+            commands::create_photo_key,
+            commands::remove_photo_key,
             commands::clear_temp,
             commands::diagnose,
             commands::set_compact,

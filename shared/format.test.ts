@@ -17,6 +17,7 @@ const transfer = (id: string, change: Partial<Transfer> = {}): Transfer => ({
   eta: null,
   error: null,
   verified: false,
+  quiet: false,
   createdAt: 0,
   finishedAt: null,
   ...change,

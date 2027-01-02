@@ -35,11 +35,11 @@ use tokio_util::sync::CancellationToken;
 pub const MAX_FILES_PER_REQUEST: usize = 2_000;
 const MAX_OPEN_UPLOADS: usize = 10_000;
 /// Data is written and hashed in blocks of this size.
-const BLOCK: usize = 1024 * 1024;
+pub(super) const BLOCK: usize = 1024 * 1024;
 /// Blocks between the network and the disk. Bounds memory and slows the
 /// sender down when the disk cannot keep up.
-const QUEUE: usize = 4;
-const BODY_TIMEOUT: Duration = Duration::from_secs(30);
+pub(super) const QUEUE: usize = 4;
+pub(super) const BODY_TIMEOUT: Duration = Duration::from_secs(30);
 /// Never fill a disk completely.
 const SPACE_MARGIN: u64 = 64 * 1024 * 1024;
 
@@ -67,29 +67,49 @@ pub struct Upload {
     place: Mutex<Option<Place>>,
     /// Held while a chunk is written, and by the writer itself. A request
     /// that disappears can therefore never leave the two out of step.
-    progress: Arc<AsyncMutex<Received>>,
-    done: Arc<AtomicU64>,
+    pub(super) progress: Arc<AsyncMutex<Received>>,
+    pub(super) done: Arc<AtomicU64>,
     attempt: Mutex<CancellationToken>,
 }
 
 #[derive(Clone)]
-struct Place {
-    root: PathBuf,
-    temp: PathBuf,
+pub(super) struct Place {
+    pub(super) root: PathBuf,
+    pub(super) temp: PathBuf,
 }
 
 #[derive(Default)]
-struct Received {
-    bytes: u64,
-    hash: Sha256,
+pub(super) struct Received {
+    pub(super) bytes: u64,
+    pub(super) hash: Sha256,
     /// Stays open between chunks. Virus scanners check a file every time it is
     /// closed, which takes longer and longer while it grows.
-    file: Option<File>,
+    pub(super) file: Option<File>,
 }
 
 impl Upload {
+    pub(super) fn new(
+        source: String,
+        modified: Option<u64>,
+        folder: Vec<String>,
+        batch: String,
+        place: Option<Place>,
+        done: Arc<AtomicU64>,
+    ) -> Self {
+        Self {
+            source,
+            modified,
+            folder,
+            batch,
+            place: Mutex::new(place),
+            progress: Arc::default(),
+            done,
+            attempt: Mutex::new(CancellationToken::new()),
+        }
+    }
+
     /// Ends the previous request, which may still wait for a phone that is gone.
-    fn begin(&self) -> CancellationToken {
+    pub(super) fn begin(&self) -> CancellationToken {
         let token = CancellationToken::new();
         std::mem::replace(&mut *self.attempt.lock(), token.clone()).cancel();
         token
@@ -199,20 +219,19 @@ impl Engine {
                 eta: None,
                 error: None,
                 verified: false,
+                quiet: false,
                 created_at: now_ms(),
                 finished_at: (state == State::Skipped).then(now_ms),
                 path: None,
             };
-            let upload = Upload {
-                source: file.path,
-                modified: file.modified,
+            let upload = Upload::new(
+                file.path,
+                file.modified,
                 folder,
-                batch: batch.clone(),
-                place: Mutex::new(None),
-                progress: Arc::default(),
-                done: done.clone(),
-                attempt: Mutex::new(CancellationToken::new()),
-            };
+                batch.clone(),
+                None,
+                done.clone(),
+            );
             accepted.push(Accepted {
                 id,
                 received: 0,
@@ -295,7 +314,7 @@ impl Engine {
     }
 
     /// Checks the free space and creates the folder for unfinished files.
-    async fn prepare_place(self: &Arc<Self>, root: PathBuf, size: u64) -> Result<Place> {
+    pub(super) async fn prepare_place(self: &Arc<Self>, root: PathBuf, size: u64) -> Result<Place> {
         let pending = self
             .jobs(|t| t.direction == Direction::Receive && !t.state.finished())
             .iter()
@@ -510,7 +529,7 @@ fn check_writable(state: State) -> Result<()> {
     }
 }
 
-fn place_for(place: &Place, id: &str) -> Place {
+pub(super) fn place_for(place: &Place, id: &str) -> Place {
     Place {
         root: place.root.clone(),
         temp: place.temp.join(format!("{id}.part")),
@@ -553,7 +572,7 @@ async fn forward(
     result
 }
 
-fn write_blocks(
+pub(super) fn write_blocks(
     path: &Path,
     progress: &mut Received,
     mut blocks: mpsc::Receiver<Bytes>,
@@ -583,7 +602,12 @@ fn open_partial(path: &Path) -> std::io::Result<File> {
 }
 
 /// Makes sure that everything is on the disk, and restores the file's date.
-fn seal(file: Option<File>, temp: &Path, size: u64, modified: Option<u64>) -> Result<()> {
+pub(super) fn seal(
+    file: Option<File>,
+    temp: &Path,
+    size: u64,
+    modified: Option<u64>,
+) -> Result<()> {
     // An empty file had no chunks, so it does not exist yet.
     let file = match file {
         Some(file) => file,
@@ -598,7 +622,7 @@ fn seal(file: Option<File>, temp: &Path, size: u64, modified: Option<u64>) -> Re
     Ok(())
 }
 
-fn store(
+pub(super) fn store(
     place: &Place,
     settings: &Settings,
     device: &str,
@@ -659,7 +683,7 @@ fn organised(settings: &Settings, device: &str, name: &str) -> Vec<String> {
 }
 
 /// Adds a JPEG next to the original, which always stays.
-fn convert(path: &Path) {
+pub(super) fn convert(path: &Path) {
     let (Some(dir), Some(stem)) = (path.parent(), path.file_stem()) else {
         return;
     };

@@ -59,6 +59,7 @@ impl Engine {
                     eta: None,
                     error: None,
                     verified: false,
+                    quiet: false,
                     created_at: now_ms(),
                     finished_at: None,
                     path: Some(file.path.clone()),

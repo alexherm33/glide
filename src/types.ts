@@ -55,6 +55,13 @@ export interface Remembered {
   lastConnected: number;
 }
 
+/** Lets a shortcut on this device add photos. */
+export interface PhotoKey {
+  id: string;
+  name: string;
+  lastUsed: number;
+}
+
 export interface HistoryEntry {
   id: string;
   direction: Direction;
@@ -114,6 +121,7 @@ export interface Snapshot {
   requests: PairRequest[];
   devices: Device[];
   remembered: Remembered[];
+  photoKeys: PhotoKey[];
   transfers: Transfer[];
   texts: TextMessage[];
   history: HistoryEntry[];
@@ -151,5 +159,6 @@ export type EngineEvent =
   | ({ type: "askDestination" } & Destination)
   | { type: "history"; entries: HistoryEntry[] }
   | { type: "certificate"; step: CertificateStep }
+  | { type: "photosReceived"; deviceName: string; count: number }
   | { type: "config" }
   | { type: "resync" };

@@ -1,7 +1,7 @@
 use super::{
     assets,
     auth::{Authed, DEVICE_COOKIE, SESSION_COOKIE, cookie},
-    files, ws,
+    files, photos, ws,
 };
 use crate::{
     Engine, Error, Result,
@@ -51,6 +51,12 @@ pub fn router(engine: Arc<Engine>, site: Site) -> Router {
         .route("/api/files/{id}", get(files::download))
         .route("/api/files/{id}/view", get(files::view))
         .route("/api/files/{id}/thumbnail", get(files::thumbnail))
+        .route(
+            "/api/photos/{key}",
+            get(photos::finish)
+                .post(photos::add)
+                .layer(DefaultBodyLimit::disable()),
+        )
         .route("/api/bundles", post(files::create_bundle))
         .route("/api/bundles/{id}", get(files::bundle))
         .fallback(get(assets::serve))

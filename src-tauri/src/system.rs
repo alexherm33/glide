@@ -55,6 +55,11 @@ pub fn notify(app: &AppHandle, engine: &Engine, event: &Event) {
     let lang = settings.language;
     let body = match event {
         Event::PairRequest { request } => text(lang, "notifyPair", &[("name", &request.name)]),
+        Event::PhotosReceived { device_name, count } => {
+            let count = count.to_string();
+            let values = [("count", count.as_str()), ("name", device_name)];
+            text(lang, "notifyPhotos", &values)
+        }
         Event::AskDestination { device_name, .. } => {
             text(lang, "notifyDestination", &[("name", device_name)])
         }
@@ -63,10 +68,9 @@ pub fn notify(app: &AppHandle, engine: &Engine, event: &Event) {
         }
         // One message when everything is done, not one for each file.
         Event::Transfers { transfers } => {
-            let Some(done) = transfers
-                .iter()
-                .find(|t| t.direction == Direction::Receive && t.state == State::Completed)
-            else {
+            let Some(done) = transfers.iter().find(|t| {
+                t.direction == Direction::Receive && t.state == State::Completed && !t.quiet
+            }) else {
                 return;
             };
             let more = engine

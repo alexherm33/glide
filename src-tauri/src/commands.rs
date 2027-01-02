@@ -300,6 +300,16 @@ pub async fn remove_certificate(app: State<'_, App>) -> Reply<()> {
 }
 
 #[tauri::command]
+pub fn create_photo_key(app: State<App>, device: String, folder: String) -> Reply<()> {
+    app.engine.create_photo_key(&device, &folder).map_err(code)
+}
+
+#[tauri::command]
+pub fn remove_photo_key(app: State<App>, id: String) {
+    app.engine.remove_photo_key(&id);
+}
+
+#[tauri::command]
 pub async fn clear_temp(handle: AppHandle, app: State<'_, App>) -> Reply<u64> {
     let mut freed = app.engine.clear_temp().await.map_err(code)?;
     let Ok(cache) = handle.path().app_cache_dir() else {

@@ -101,7 +101,7 @@ export const useApp = create<AppState>((set, get) => {
         }
         case "transfers": {
           patch({ transfers: mergeTransfers(data.transfers, event.transfers) });
-          const received = event.transfers.some((t) => t.state === "completed");
+          const received = event.transfers.some((t) => t.state === "completed" && !t.quiet);
           const busy = get().data?.transfers.some((t) =>
             ["queued", "active", "verifying"].includes(t.state),
           );
@@ -115,6 +115,10 @@ export const useApp = create<AppState>((set, get) => {
         }
         case "progress":
           patch({ transfers: applyProgress(data.transfers, event.items) });
+          break;
+        case "photosReceived":
+          get().toast("photosReceived", { name: event.deviceName, count: event.count });
+          if (data.settings.sounds) playSound("done");
           break;
         case "text":
           patch({ texts: [...data.texts, event.message] });

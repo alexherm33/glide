@@ -23,6 +23,10 @@ No camera? Open the address shown under the QR code and type the eight-character
 
 Received files are saved in `Downloads\Glide`. You can change this in the settings.
 
+### New iPhone photos with one tap
+
+Apple's Shortcuts app can send the photos and videos of the past week to the PC when you tap an icon on the home screen. Photos that Glide already received this way are skipped. This needs encryption and a shortcut that you build once: the steps are under **Settings > Transfers**.
+
 ### If the phone cannot connect
 
 Choose the network name at the top of the window for a connection check. The usual causes:

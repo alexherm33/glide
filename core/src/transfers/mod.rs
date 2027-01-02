@@ -2,6 +2,7 @@
 
 pub mod bundle;
 pub mod download;
+pub mod photos;
 pub mod share;
 pub mod upload;
 
@@ -86,6 +87,8 @@ pub struct Transfer {
     pub error: Option<String>,
     /// The sender's SHA-256 matched what was written to disk.
     pub verified: bool,
+    /// Part of a larger run that is announced once, at its end.
+    pub quiet: bool,
     pub created_at: u64,
     pub finished_at: Option<u64>,
     /// Never leaves this process.

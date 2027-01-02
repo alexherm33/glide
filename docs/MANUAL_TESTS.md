@@ -36,6 +36,7 @@ Repeat for iPhone Safari, Android Chrome, Android Firefox, and Edge and Firefox 
 - [ ] Both on Wi-Fi
 - [ ] Router without an internet connection
 - [ ] Automatic certificate: set up with a real DuckDNS name, then connect with an iPhone and an Android phone without a warning
+- [ ] iPhone shortcut: new photos arrive, a second run reports them as already there, and HEIC, videos and the notification are right
 - [ ] Automatic certificate without internet: the warning appears and connecting without encryption works
 - [ ] Automatic certificate with a virus scanner that inspects HTTPS
 - [ ] Windows mobile hotspot

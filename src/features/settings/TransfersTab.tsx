@@ -3,6 +3,7 @@ import { useText } from "../../hooks/useText";
 import { desktop } from "../../services/desktop";
 import { useApp } from "../../stores/app";
 import type { Settings } from "../../types";
+import { PhotosSection } from "./PhotosSection";
 import { useSettings } from "./useSettings";
 
 export function TransfersTab() {
@@ -74,6 +75,7 @@ export function TransfersTab() {
           onChange={(convertHeic) => void save({ convertHeic })}
         />
       </SettingRow>
+      <PhotosSection />
     </>
   );
 }

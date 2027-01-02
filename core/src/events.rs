@@ -97,6 +97,11 @@ pub enum Event {
     Text {
         message: TextMessage,
     },
+    /// A run of the iPhone shortcut has ended.
+    PhotosReceived {
+        device_name: String,
+        count: u32,
+    },
     AskDestination {
         batch: String,
         device_name: String,

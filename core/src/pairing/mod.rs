@@ -189,6 +189,8 @@ impl Engine {
 
     pub fn forget_device(self: &Arc<Self>, device_id: Option<&str>) {
         self.remembered.forget(device_id);
+        // Forgetting a device takes away everything it may still do by itself.
+        self.photo_keys.remove(device_id);
         self.sessions.set_forgotten(device_id);
         self.emit_devices();
     }

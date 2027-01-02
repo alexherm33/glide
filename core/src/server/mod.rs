@@ -4,6 +4,7 @@ mod assets;
 mod auth;
 mod files;
 mod line;
+mod photos;
 mod routes;
 mod ws;
 

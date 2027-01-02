@@ -31,6 +31,8 @@ export interface Transfer {
   eta: number | null;
   error: string | null;
   verified: boolean;
+  /** Part of a larger run that is announced once, at its end. */
+  quiet: boolean;
   createdAt: number;
   finishedAt: number | null;
 }

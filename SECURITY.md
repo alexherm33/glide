@@ -26,6 +26,8 @@ At the start and once a day, Glide asks GitHub over HTTPS for the number of the 
 
 Only if you set up an automatic certificate, Glide also contacts DuckDNS and Let's Encrypt. [docs/TRANSPORT.md](docs/TRANSPORT.md) lists what they learn. The DuckDNS token and the private key are encrypted with your Windows account and never appear in settings, logs or error messages. If the certificate cannot be used, Glide stops accepting connections instead of falling back to HTTP; only you can turn encryption off.
 
+**Photos from an iPhone shortcut.** The secret address that Glide makes for this can add photos and videos, and nothing else: it cannot list, read or change anything. Glide stores only a hash of it, offers it on encrypted connections only, and drops it after 90 days without use, when you remove it under **Settings > Transfers**, or when you forget the device.
+
 Glide listens only on the chosen network adapter. It does not change firewall settings, does not open ports on your router and never asks for administrator rights.
 
 ## What Glide does not protect

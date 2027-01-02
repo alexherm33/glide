@@ -45,6 +45,9 @@ export const desktop = {
     invoke<void>("setup_certificate", { name, token }),
   renewCertificate: () => invoke<void>("renew_certificate"),
   removeCertificate: () => invoke<void>("remove_certificate"),
+  createPhotoKey: (device: string, folder: string) =>
+    invoke<void>("create_photo_key", { device, folder }),
+  removePhotoKey: (id: string) => invoke<void>("remove_photo_key", { id }),
   clearTemp: () => invoke<number>("clear_temp"),
   diagnose: () => invoke<Check[]>("diagnose"),
   setCompact: (compact: boolean) => invoke<void>("set_compact", { compact }),

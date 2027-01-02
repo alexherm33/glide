@@ -15,6 +15,7 @@ use crate::{
     settings::Tls,
     storage::{
         history::{History, HistoryEntry},
+        photo_keys::{PhotoKey, PhotoKeys},
         remembered::{Remembered, RememberedStore},
         temp,
     },
@@ -107,6 +108,7 @@ pub struct Engine {
     pub(crate) links: Links,
     pub(crate) sessions: Sessions,
     pub(crate) remembered: RememberedStore,
+    pub(crate) photo_keys: PhotoKeys,
     pub(crate) transfers: Transfers,
     pub(crate) bundles: Mutex<Vec<Bundle>>,
     pub(crate) history: History,
@@ -127,6 +129,7 @@ pub struct Snapshot {
     pub requests: Vec<PairRequest>,
     pub devices: Vec<Device>,
     pub remembered: Vec<Remembered>,
+    pub photo_keys: Vec<PhotoKey>,
     pub transfers: Vec<Transfer>,
     pub texts: Vec<TextMessage>,
     pub history: Vec<HistoryEntry>,
@@ -156,6 +159,7 @@ impl Engine {
             links: Links::default(),
             sessions: Sessions::default(),
             remembered: RememberedStore::load(options.data_dir.join("devices.json")),
+            photo_keys: PhotoKeys::load(options.data_dir.join("photos.json")),
             transfers: Transfers::default(),
             bundles: Mutex::default(),
             history: History::load(
@@ -240,6 +244,7 @@ impl Engine {
             requests: self.links.requests(),
             devices: self.sessions.devices(),
             remembered: self.remembered.list(),
+            photo_keys: self.photo_keys.list(),
             transfers: self.list_transfers(None),
             texts: self.texts.lock().clone(),
             history: self.history.list(),
@@ -595,6 +600,7 @@ impl Engine {
         let engine = self.clone();
         let _ = tokio::task::spawn_blocking(move || {
             engine.history.flush();
+            engine.photo_keys.flush();
             temp::clean(&engine.download_dir(), &[]);
         })
         .await;
